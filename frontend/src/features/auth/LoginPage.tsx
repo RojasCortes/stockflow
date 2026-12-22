@@ -52,79 +52,93 @@ export function LoginPage() {
   const expired = state.status === 'signedOut' && state.expired
 
   return (
-    <Column as="main" fillWidth minHeight="100dvh" center padding="16">
+    <Row as="main" fillWidth minHeight="100dvh" background="surface">
       <Column
-        as="form"
-        onSubmit={handleSubmit}
-        width="24rem"
-        maxWidth="100%"
-        background="surface"
-        border
-        radius="l"
-        padding="32"
-        gap="24"
+        flex={1}
+        vertical="between"
+        padding="48"
+        gap="32"
+        solid="brand-strong"
+        onSolid="brand-strong"
+        s={{ hide: true }}
       >
-        <Column gap="16">
-          <Row fillWidth horizontal="between" vertical="center" gap="8">
-            <Logo text="StockFlow" monogram size="m" />
-            <LanguageSwitcher />
-          </Row>
-          <Heading as="h1" textVariant="heading-strong-l">
-            {t.login.title}
-          </Heading>
-        </Column>
-        {expired && !error && (
-          <Feedback tone="info" description={t.login.expired} />
-        )}
-        {slow && <Feedback tone="info" description={t.serverWaking} />}
-        {error && <Feedback tone="danger" description={t.login[error]} />}
-        <Column gap="12">
-          <Input id="email" name="email" type="email" label={t.login.email} autoComplete="username" required maxLength={254} />
-          <Input
-            id="password"
-            name="password"
-            type={passwordShown ? 'text' : 'password'}
-            // Once UI's own show button is only in English.
-            reveal={false}
-            suffix={
-              <IconButton
-                type="button"
-                variant="ghost"
-                size="s"
-                icon={passwordShown ? 'eyeOff' : 'eye'}
-                aria-label={passwordShown ? t.login.hidePassword : t.login.showPassword}
-                onClick={() => setPasswordShown((shown) => !shown)}
-              />
-            }
-            label={t.login.password}
-            autoComplete="current-password"
-            required
-            maxLength={64}
-          />
-        </Column>
-        <Button type="submit" fillWidth loading={submitting} label={t.login.submit} />
-        {demoEmail && demoPassword && (
-          <Column gap="12" padding="16" radius="m" border background="neutral-alpha-weak">
-            <Text variant="label-strong-s">{t.login.demoTitle}</Text>
-            <Column gap="4">
-              <Text variant="body-default-s" onBackground="neutral-weak">
-                {t.login.email}: <Text variant="code-default-s">{demoEmail}</Text>
-              </Text>
-              <Text variant="body-default-s" onBackground="neutral-weak" style={{ overflowWrap: 'anywhere' }}>
-                {t.login.password}: <Text variant="code-default-s">{demoPassword}</Text>
-              </Text>
-            </Column>
-            <Button
-              type="button"
-              variant="secondary"
-              fillWidth
-              disabled={submitting}
-              onClick={() => void submit(demoEmail, demoPassword)}
-              label={t.login.demoSubmit}
+        <Logo icon="/favicon.svg" alt="" size="l" />
+        <Text variant="display-strong-m" style={{ maxWidth: '14ch', textWrap: 'balance' }}>
+          {t.login.tagline}
+        </Text>
+        <Text variant="label-default-m">StockFlow</Text>
+      </Column>
+      <Column flex={1} minWidth={0} center padding="16">
+        <Column
+          as="form"
+          onSubmit={handleSubmit}
+          width="24rem"
+          maxWidth="100%"
+          padding="16"
+          gap="24"
+        >
+          <Column gap="16">
+            <Row fillWidth horizontal="between" vertical="center" gap="8">
+              <Logo text="StockFlow" icon="/favicon.svg" size="m" />
+              <LanguageSwitcher />
+            </Row>
+            <Heading as="h1" textVariant="heading-strong-l">
+              {t.login.title}
+            </Heading>
+          </Column>
+          {expired && !error && (
+            <Feedback tone="info" description={t.login.expired} />
+          )}
+          {slow && <Feedback tone="info" description={t.serverWaking} />}
+          {error && <Feedback tone="danger" description={t.login[error]} />}
+          <Column gap="12">
+            <Input id="email" name="email" type="email" label={t.login.email} autoComplete="username" required maxLength={254} />
+            <Input
+              id="password"
+              name="password"
+              type={passwordShown ? 'text' : 'password'}
+              // Once UI's own show button is only in English.
+              reveal={false}
+              suffix={
+                <IconButton
+                  type="button"
+                  variant="ghost"
+                  size="s"
+                  icon={passwordShown ? 'eyeOff' : 'eye'}
+                  aria-label={passwordShown ? t.login.hidePassword : t.login.showPassword}
+                  onClick={() => setPasswordShown((shown) => !shown)}
+                />
+              }
+              label={t.login.password}
+              autoComplete="current-password"
+              required
+              maxLength={64}
             />
           </Column>
-        )}
+          <Button type="submit" fillWidth loading={submitting} label={t.login.submit} />
+          {demoEmail && demoPassword && (
+            <Column gap="12" padding="16" radius="m" border background="neutral-alpha-weak">
+              <Text variant="label-strong-s">{t.login.demoTitle}</Text>
+              <Column gap="4">
+                <Text variant="body-default-s" onBackground="neutral-weak">
+                  {t.login.email}: <Text variant="code-default-s">{demoEmail}</Text>
+                </Text>
+                <Text variant="body-default-s" onBackground="neutral-weak" style={{ overflowWrap: 'anywhere' }}>
+                  {t.login.password}: <Text variant="code-default-s">{demoPassword}</Text>
+                </Text>
+              </Column>
+              <Button
+                type="button"
+                variant="secondary"
+                fillWidth
+                disabled={submitting}
+                onClick={() => void submit(demoEmail, demoPassword)}
+                label={t.login.demoSubmit}
+              />
+            </Column>
+          )}
+        </Column>
       </Column>
-    </Column>
+    </Row>
   )
 }

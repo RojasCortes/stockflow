@@ -6,6 +6,7 @@ import {
   Logo,
   Nav,
   NavItem,
+  NavSection,
   Option,
   Row,
   Sidebar,
@@ -43,24 +44,39 @@ export function AppLayout() {
   if (state.status !== 'signedIn') return null
   const { user } = state
 
-  const links: NavLink[] = [
-    { path: '/dashboard', label: t.nav.dashboard, icon: 'barChart' },
-    { path: '/sales', label: t.nav.sales, icon: 'payment' },
-    { path: '/products', label: t.nav.products, icon: 'archive' },
-    { path: '/inventory', label: t.nav.inventory, icon: 'arrowsRightLeft' },
-    { path: '/customers', label: t.nav.customers, icon: 'people' },
-    ...(user.role === 'ADMIN' ? [{ path: '/users', label: t.nav.users, icon: 'personAdd' } satisfies NavLink] : []),
-    { path: '/status', label: t.nav.status, icon: 'radialGauge' },
+  const sections: { label?: string; links: NavLink[] }[] = [
+    { links: [{ path: '/dashboard', label: t.nav.dashboard, icon: 'barChart' }] },
+    {
+      label: t.nav.selling,
+      links: [
+        { path: '/sales', label: t.nav.sales, icon: 'payment' },
+        { path: '/customers', label: t.nav.customers, icon: 'people' },
+      ],
+    },
+    {
+      label: t.nav.warehouse,
+      links: [
+        { path: '/products', label: t.nav.products, icon: 'archive' },
+        { path: '/inventory', label: t.nav.inventory, icon: 'arrowsRightLeft' },
+      ],
+    },
+    {
+      label: t.nav.management,
+      links: [
+        ...(user.role === 'ADMIN' ? [{ path: '/users', label: t.nav.users, icon: 'personAdd' } satisfies NavLink] : []),
+        { path: '/status', label: t.nav.status, icon: 'radialGauge' },
+      ],
+    },
   ]
 
   return (
     <SidebarProvider persist="stockflow">
       <SkipLink href="#main" label={t.nav.skipToContent} />
-      <Row fillWidth height="100dvh" padding="8" gap="8">
-        <Sidebar aria-label="StockFlow">
+      <Row fillWidth height="100dvh">
+        <Sidebar aria-label="StockFlow" background="brand-alpha-weak" borderRight="brand-alpha-medium">
           <SidebarHeader>
             <Row fillWidth vertical="center" horizontal="between" gap="8" paddingLeft="8">
-              <Logo text="StockFlow" monogram size="s" href="/dashboard" />
+              <Logo text="StockFlow" icon="/favicon.svg" size="s" href="/dashboard" />
               {/* On a phone the drawer has its own close button. */}
               <Row s={{ hide: true }}>
                 <SidebarTrigger icon="sidebar" />
@@ -69,14 +85,18 @@ export function AppLayout() {
           </SidebarHeader>
           <SidebarContent>
             <Nav tone="brand" aria-label={t.nav.main}>
-              {links.map(({ path, label, icon }) => (
-                <NavItem
-                  key={path}
-                  href={path}
-                  icon={icon}
-                  label={label}
-                  selected={pathname === path || pathname.startsWith(`${path}/`)}
-                />
+              {sections.map(({ label, links }, i) => (
+                <NavSection key={i} label={label}>
+                  {links.map(({ path, label, icon }) => (
+                    <NavItem
+                      key={path}
+                      href={path}
+                      icon={icon}
+                      label={label}
+                      selected={pathname === path || pathname.startsWith(`${path}/`)}
+                    />
+                  ))}
+                </NavSection>
               ))}
             </Nav>
           </SidebarContent>
@@ -113,8 +133,6 @@ export function AppLayout() {
           overflowY="auto"
           horizontal="center"
           background="surface"
-          border
-          radius="l"
         >
           <Row fillWidth vertical="center" horizontal="between" paddingX="16" paddingY="8">
             {/* Opens the sidebar drawer on a phone. */}

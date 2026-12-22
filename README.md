@@ -2,6 +2,8 @@
 
 Inventory and sales management for small and medium businesses that currently track stock by hand.
 
+**[Live demo](https://stockflow-1uk4.onrender.com)**: choose "Enter with the demo account" on the sign-in page. It runs on a free server that sleeps when idle, so the first visit can take a minute or two. The sample data is restored on every start.
+
 ![Dashboard with revenue, sales, low stock and recent activity](docs/images/dashboard.png)
 
 ## Features
@@ -149,7 +151,7 @@ GitHub Actions runs the same checks and builds the Docker image on every push to
 - **The server decides prices and totals.** A sale sends only products and quantities, and each line keeps the price it was sold at.
 - **Repeated sign-in failures are blocked** for a few minutes per account and address.
 - **Product edits write only the changed columns**, so saving a new name cannot overwrite the stock left by a sale made at the same time.
-- **One design system.** Once UI provides the layout, forms, tables and light and dark themes. Two animated controls come from React Bits, in its plain CSS version, so there is no second styling system.
+- **One design system.** Once UI provides the layout, forms, tables and light and dark themes. Two animated controls come from React Bits, in its plain CSS version, so there is no second styling system. The theme is warm, with serif headings, and the menu groups pages by the work they belong to: selling, warehouse and management.
 - **Two languages, English and Spanish, without a translation library.** The texts are typed objects in `frontend/src/i18n`, so a missing translation does not compile. The client sends the chosen language as `Accept-Language` and the API answers its errors in it.
 - **An outage is never reported as an expired session.** The web client signs people out on a 401, so losing the database answers with a 500 instead.
 

@@ -13,6 +13,9 @@ export const en = {
   serverWaking: 'The demo server sleeps when nobody is using it. Waking it up can take a minute or two.',
 
   nav: {
+    selling: 'Selling',
+    warehouse: 'Warehouse',
+    management: 'Management',
     main: 'Main',
     account: 'Account',
     dashboard: 'Dashboard',
@@ -28,6 +31,7 @@ export const en = {
   roles: { ADMIN: 'Administrator', EMPLOYEE: 'Employee' },
 
   login: {
+    tagline: 'Sales and stock in one place, always in step.',
     title: 'Sign in',
     email: 'Email',
     password: 'Password',

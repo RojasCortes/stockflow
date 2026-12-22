@@ -9,8 +9,9 @@ export const style: OnceUIStyleConfig = {
   accent: 'orange',
   solid: 'color',
   solidStyle: 'flat',
-  border: 'conservative',
+  border: 'rounded',
   surface: 'filled',
   transition: 'all',
   density: 'compact',
+  tint: 'brand',
 }

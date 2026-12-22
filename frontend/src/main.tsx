@@ -1,3 +1,4 @@
+import '@fontsource-variable/bitter'
 import '@fontsource-variable/geist'
 import '@once-ui-system/core/css/styles.css'
 import '@once-ui-system/core/css/tokens.css'

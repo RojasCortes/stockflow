@@ -15,6 +15,9 @@ export const es: Messages = {
   serverWaking: 'El servidor de la demo se duerme cuando nadie lo usa. Despertarlo puede tardar uno o dos minutos.',
 
   nav: {
+    selling: 'Ventas y clientes',
+    warehouse: 'Almacén',
+    management: 'Gestión',
     main: 'Principal',
     account: 'Cuenta',
     dashboard: 'Panel',
@@ -30,6 +33,7 @@ export const es: Messages = {
   roles: { ADMIN: 'Administrador', EMPLOYEE: 'Empleado' },
 
   login: {
+    tagline: 'Ventas y existencias en un solo lugar, siempre al día.',
     title: 'Iniciar sesión',
     email: 'Correo electrónico',
     password: 'Contraseña',
