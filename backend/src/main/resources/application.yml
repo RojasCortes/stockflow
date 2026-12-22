@@ -1,0 +1,56 @@
+spring:
+  application:
+    name: stockflow-api
+  config:
+    # Local development reads the same .env as Docker Compose.
+    # Real environment variables take precedence over it.
+    import: optional:file:../.env[.properties]
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+    hikari:
+      # Report an outage in seconds instead of leaving people waiting.
+      connection-timeout: 5000
+  jpa:
+    # Flyway owns the schema; Hibernate only checks that entities match it.
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  jackson:
+    deserialization:
+      # Reject 2.5 for a whole-number field instead of silently truncating it to 2.
+      accept-float-as-int: false
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  port: ${PORT:${SERVER_PORT:8080}}
+  # Behind a hosting proxy, take the visitor's address from X-Forwarded-For.
+  forward-headers-strategy: native
+  compression:
+    enabled: true
+
+stockflow:
+  security:
+    jwt-secret: ${JWT_SECRET}
+    token-ttl: 8h
+  demo:
+    # Deletes and recreates the sample data on every start. See DemoData.
+    enabled: ${DEMO_ENABLED:false}
+    email: ${DEMO_EMAIL:demo@example.com}
+    password: ${DEMO_PASSWORD:stockflow-demo}
+  bootstrap-admin:
+    name: ${ADMIN_NAME:Administrator}
+    email: ${ADMIN_EMAIL:}
+    password: ${ADMIN_PASSWORD:}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-components: always

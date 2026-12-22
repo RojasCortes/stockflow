@@ -1,0 +1,29 @@
+# Render Blueprint for the public demo: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: stockflow
+    runtime: docker
+    plan: free
+    healthCheckPath: /actuator/health
+    envVars:
+      # From the database provider. The URL has this form: jdbc:postgresql://HOST/DATABASE?sslmode=require
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      # Every start deletes the data and creates the sample data again.
+      - key: DEMO_ENABLED
+        value: "true"
+      # Public by design: visitors sign in with this account.
+      - key: DEMO_EMAIL
+        value: demo@example.com
+      - key: DEMO_PASSWORD
+        value: stockflow-demo
+      - key: VITE_DEMO_EMAIL
+        value: demo@example.com
+      - key: VITE_DEMO_PASSWORD
+        value: stockflow-demo
