@@ -1,10 +1,10 @@
 import { Column, Grid, Heading, Row, SegmentedControl, SmartLink, StatTile, Text } from '@once-ui-system/core'
-import { BarChart } from '@once-ui-system/core/data'
+import { BarChart, BreakdownList } from '@once-ui-system/core/data'
 import { useCallback, type ReactNode } from 'react'
 import { LoadFailed } from '../../components/LoadFailed'
 import { PageHeader } from '../../components/PageHeader'
 import { useI18n } from '../../i18n/useI18n'
-import { formatChange, formatDateTime, formatDay, formatMoney } from '../../lib/format'
+import { formatChange, formatDateTime, formatDay, formatMoney, formatPercent, formatTotal } from '../../lib/format'
 import { useListParams } from '../../lib/useListParams'
 import { useLoad } from '../../lib/useLoad'
 import { StockTag } from '../products/StockTag'
@@ -22,6 +22,21 @@ export function DashboardPage() {
     useCallback((signal: AbortSignal) => getDashboard(Number(days), signal), [days]),
   )
   const firstLoad = loading && !data
+  const average = data?.sales ? data.revenue / data.sales : 0
+  const previousAverage = data?.previous.sales ? data.previous.revenue / data.previous.sales : 0
+
+  const periodHint = data?.previous.sales ? t.dashboard.previous(days) : t.dashboard.lastDays(days)
+
+  /** The change since the previous period. None when there is nothing to compare with. */
+  const compare = (now = 0, before = 0) => {
+    if (before <= 0) return undefined
+    const change = Math.round((now / before - 1) * 100) / 100
+    const label = `${change > 0 ? '+' : ''}${formatPercent(change, language)}`
+    if (change === 0) return { label }
+    return change > 0
+      ? { label, direction: 'up' as const, tone: 'success' as const }
+      : { label, direction: 'down' as const, tone: 'danger' as const }
+  }
 
   return (
     <>
@@ -41,18 +56,34 @@ export function DashboardPage() {
         <LoadFailed title={t.dashboard.loadFailed} onRetry={reload} />
       ) : (
         <>
-          <Grid fillWidth columns="4" gap="16" m={{ columns: '2' }} s={{ columns: '1' }}>
+          <Grid fillWidth columns="3" gap="16" s={{ columns: '2', gap: '8' }}>
             <StatTile
               loading={firstLoad}
               label={t.dashboard.revenue}
-              hint={t.dashboard.lastDays(days)}
-              value={formatMoney(data?.revenue ?? 0)}
+              hint={periodHint}
+              value={formatTotal(data?.revenue ?? 0)}
+              delta={compare(data?.revenue, data?.previous.revenue)}
+            />
+            <StatTile
+              loading={firstLoad}
+              label={t.dashboard.profit}
+              hint={t.dashboard.margin(formatPercent(data?.revenue ? data.profit / data.revenue : 0, language))}
+              value={formatTotal(data?.profit ?? 0)}
+              delta={compare(data?.profit, data?.previous.profit)}
+            />
+            <StatTile
+              loading={firstLoad}
+              label={t.dashboard.averageSale}
+              hint={periodHint}
+              value={formatMoney(average)}
+              delta={compare(average, previousAverage)}
             />
             <StatTile
               loading={firstLoad}
               label={t.dashboard.sales}
-              hint={t.dashboard.lastDays(days)}
+              hint={periodHint}
               value={data?.sales ?? 0}
+              delta={compare(data?.sales, data?.previous.sales)}
               href="/sales"
             />
             <StatTile
@@ -85,6 +116,27 @@ export function DashboardPage() {
               aria-label={`${t.dashboard.revenueByDay}. ${t.dashboard.lastDays(days)}: ${formatMoney(data?.revenue ?? 0)}`}
             />
           </Panel>
+
+          <Grid fillWidth columns="2" gap="16" m={{ columns: '1' }}>
+            <Panel title={t.dashboard.topProducts}>
+              <BreakdownList
+                loading={firstLoad}
+                data={(data?.topProducts ?? []).map(({ name, units }) => ({ label: name, value: units }))}
+                valueFormat={(units) => t.dashboard.units(units)}
+                color="brand"
+                emptyState={t.dashboard.noSales}
+              />
+            </Panel>
+            <Panel title={t.dashboard.topCategories}>
+              <BreakdownList
+                loading={firstLoad}
+                data={(data?.topCategories ?? []).map(({ name, revenue }) => ({ label: name, value: revenue }))}
+                valueFormat={formatTotal}
+                color="brand"
+                emptyState={t.dashboard.noSales}
+              />
+            </Panel>
+          </Grid>
 
           <Grid fillWidth columns="3" gap="16" m={{ columns: '1' }}>
             <Panel title={t.dashboard.lowStock} href="/products?stock=low" empty={t.dashboard.noLowStock}>

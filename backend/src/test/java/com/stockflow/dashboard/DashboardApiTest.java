@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
 
 @IntegrationTest
@@ -72,10 +73,41 @@ class DashboardApiTest {
                 .andExpect(jsonPath("$.salesByDay.length()").value(30));
     }
 
+    @Test
+    void ranksWhatSoldAndComparesWithThePreviousPeriod() throws Exception {
+        long hammer = api.insertProduct("A-1", "10.00", 50);
+        long drill = api.insertProduct("A-2", "100.00", 50);
+        sell(hammer, 5);
+        sell(drill, 1);
+        long cancelled = ApiClient.idOf(sell(drill, 9));
+        api.insert("update sales set status = 'CANCELLED' where id = ? returning id", cancelled);
+        // A later change of cost must not alter the profit of past sales.
+        api.insert("update products set cost = 9 where id = ? returning id", hammer);
+        insertSale(today.minusDays(7), LocalTime.MIN, "75.00", "COMPLETED");
+        insertSale(today.minusDays(14), LocalTime.MIN, "500.00", "COMPLETED");
+
+        api.getAs(user, "/api/dashboard?days=7&zone=" + ZONE)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.topProducts[*].name", contains("Product A-1", "Product A-2")))
+                .andExpect(jsonPath("$.topProducts[*].units", contains(5, 1)))
+                .andExpect(jsonPath("$.topProducts[1].revenue").value(100.0))
+                .andExpect(jsonPath("$.topCategories.length()").value(1))
+                .andExpect(jsonPath("$.topCategories[0].revenue").value(150.0))
+                .andExpect(jsonPath("$.revenue").value(150.0))
+                .andExpect(jsonPath("$.profit").value(144.0))
+                .andExpect(jsonPath("$.previous.sales").value(1))
+                .andExpect(jsonPath("$.previous.revenue").value(75.0));
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"days=0", "days=91", "zone=Mars/Base", "zone=-05:00"})
     void rejectsInvalidPeriods(String query) throws Exception {
         api.getAs(user, "/api/dashboard?" + query).andExpect(status().isBadRequest());
+    }
+
+    private ResultActions sell(long product, int quantity) throws Exception {
+        return api.postAs(user, "/api/sales",
+                "{\"items\":[{\"productId\":%d,\"quantity\":%d}]}".formatted(product, quantity));
     }
 
     private void insertSale(LocalDate date, LocalTime time, String total, String status) {

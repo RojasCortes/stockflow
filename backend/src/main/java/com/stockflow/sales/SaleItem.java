@@ -35,6 +35,10 @@ public class SaleItem {
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal unitPrice;
 
+    /** Cost at the time of the sale. */
+    @Column(nullable = false, precision = 12, scale = 2)
+    private BigDecimal unitCost;
+
     @Column(nullable = false, precision = 14, scale = 2)
     private BigDecimal subtotal;
 
@@ -47,6 +51,7 @@ public class SaleItem {
         this.product = product;
         this.quantity = quantity;
         this.unitPrice = product.getPrice();
+        this.unitCost = product.getCost();
         this.subtotal = unitPrice.multiply(BigDecimal.valueOf(quantity));
     }
 

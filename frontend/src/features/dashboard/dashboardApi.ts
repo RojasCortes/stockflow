@@ -8,7 +8,12 @@ export type Dashboard = {
   lowStockProducts: number
   sales: number
   revenue: number
+  profit: number
+  /** The same number of days before these. */
+  previous: { sales: number; revenue: number; profit: number }
   salesByDay: { date: string; sales: number; revenue: number }[]
+  topProducts: { id: number; name: string; units: number; revenue: number }[]
+  topCategories: { id: number; name: string; revenue: number }[]
   lowStock: Product[]
   recentSales: SaleSummary[]
   recentMovements: Movement[]

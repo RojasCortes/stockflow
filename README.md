@@ -8,7 +8,7 @@ Inventory and sales management for small and medium businesses that currently tr
 
 ## Features
 
-- **Dashboard:** revenue and sales for the last 7, 30 or 90 days, low-stock alerts and recent activity.
+- **Dashboard:** revenue, gross profit, sales and average sale for the last 7, 30 or 90 days, compared with the days before; best-selling products, top categories, low-stock alerts and recent activity.
 - **Sales:** several products per sale, with totals calculated by the server. Administrators can cancel a sale, which returns its units to stock.
 - **Inventory:** stock in, stock out and adjustments after a count, with a full history of who changed what.
 - **Products and categories:** search, filters, minimum stock levels and deactivation.
@@ -123,7 +123,7 @@ If port 5432 is taken, change `POSTGRES_PORT` in `.env`.
 | GET | `/api/sales/{id}` | Signed in | Sale with its products |
 | POST | `/api/sales` | Signed in | Register a sale |
 | POST | `/api/sales/{id}/cancel` | ADMIN | Cancel a sale and return its stock |
-| GET | `/api/dashboard` | Signed in | Totals, sales by day and recent activity (`days`, `zone`) |
+| GET | `/api/dashboard` | Signed in | Totals, profit, sales by day, best sellers and recent activity (`days`, `zone`) |
 
 Send the token as `Authorization: Bearer <token>`. In Swagger UI, use the **Authorize** button.
 
@@ -144,6 +144,7 @@ GitHub Actions runs the same checks and builds the Docker image on every push to
 - **Flyway owns the schema.** Hibernate runs with `ddl-auto: validate` and never changes tables.
 - **Tests use real PostgreSQL** through Testcontainers rather than an in-memory substitute.
 - **Errors follow RFC 9457** (`application/problem+json`).
+- **Each sale keeps its price and its cost.** Changing a product later does not rewrite past revenue or profit.
 - **Short-lived signed tokens, current permissions.** Tokens last 8 hours and only identify the user. Role and active status are read from the database on every request, so removing access is immediate at the cost of one query.
 - **The browser keeps the token in `sessionStorage`.** This avoids CSRF and ends the session with the tab, but a script injected into the page could read it.
 - **Stock changes only through movements.** Products start at zero and the product API cannot edit stock, so every unit can be traced to a person, a sale or a count.

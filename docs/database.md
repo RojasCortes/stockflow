@@ -56,6 +56,7 @@ erDiagram
     bigint product_id FK
     integer quantity
     numeric unit_price
+    numeric unit_cost
     numeric subtotal
   }
   stock_movements {

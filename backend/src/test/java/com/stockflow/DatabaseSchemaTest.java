@@ -178,8 +178,8 @@ class DatabaseSchemaTest {
 
     private void insertSaleItem(int quantity, String unitPrice, String subtotal) {
         jdbc.update("""
-                insert into sale_items (sale_id, product_id, quantity, unit_price, subtotal)
-                values (?, ?, ?, ?, ?)
+                insert into sale_items (sale_id, product_id, quantity, unit_price, unit_cost, subtotal)
+                values (?, ?, ?, ?, 1, ?)
                 """, saleId, productId, quantity, new BigDecimal(unitPrice), new BigDecimal(subtotal));
     }
 

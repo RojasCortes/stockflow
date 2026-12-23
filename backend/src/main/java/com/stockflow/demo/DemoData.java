@@ -8,9 +8,11 @@ import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Random;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -40,12 +42,14 @@ class DemoData implements ApplicationRunner {
     private static final class Item {
         private final long id;
         private final BigDecimal price;
+        private final BigDecimal cost;
         private final int minStock;
         private int stock;
 
-        private Item(long id, BigDecimal price, int minStock) {
+        private Item(long id, BigDecimal price, BigDecimal cost, int minStock) {
             this.id = id;
             this.price = price;
+            this.cost = cost;
             this.minStock = minStock;
         }
     }
@@ -126,12 +130,13 @@ class DemoData implements ApplicationRunner {
                     select id from added union all select id from categories where name = ?
                     """, row[0], row[0]);
             BigDecimal price = new BigDecimal(row[3]);
+            BigDecimal cost = new BigDecimal(row[4]);
             int minStock = Integer.parseInt(row[5]);
             long id = insert("""
                     insert into products (category_id, sku, name, price, cost, min_stock)
                     values (?, ?, ?, ?, ?, ?) returning id
-                    """, category, row[1], row[2], price, new BigDecimal(row[4]), minStock);
-            products.add(new Item(id, price, minStock));
+                    """, category, row[1], row[2], price, cost, minStock);
+            products.add(new Item(id, price, cost, minStock));
         }
         return products;
     }
@@ -186,9 +191,13 @@ class DemoData implements ApplicationRunner {
     }
 
     private void sell(List<Item> products, List<Long> customers, Random random, long seller, long admin, Instant at) {
-        List<Item> shuffled = new ArrayList<>(products);
-        Collections.shuffle(shuffled, random);
-        List<Item> bought = shuffled.stream().filter(product -> product.stock > 0)
+        // A weighted draw: the shop keeps more of what sells often, so a high minimum means a popular product.
+        Map<Item, Double> draw = new HashMap<>();
+        for (Item product : products) {
+            draw.put(product, Math.pow(random.nextDouble(), 1.0 / product.minStock));
+        }
+        List<Item> bought = products.stream().filter(product -> product.stock > 0)
+                .sorted(Comparator.comparing(draw::get).reversed())
                 .limit(1L + random.nextInt(3)).toList();
         if (bought.isEmpty()) {
             return;
@@ -207,9 +216,9 @@ class DemoData implements ApplicationRunner {
         for (int i = 0; i < quantities.length; i++) {
             Item product = bought.get(i);
             jdbc.update("""
-                    insert into sale_items (sale_id, product_id, quantity, unit_price, subtotal)
-                    values (?, ?, ?, ?, ?)
-                    """, sale, product.id, quantities[i], product.price,
+                    insert into sale_items (sale_id, product_id, quantity, unit_price, unit_cost, subtotal)
+                    values (?, ?, ?, ?, ?, ?)
+                    """, sale, product.id, quantities[i], product.price, product.cost,
                     product.price.multiply(BigDecimal.valueOf(quantities[i])));
             move(product, seller, "OUT", -quantities[i], sale, null, at);
         }
